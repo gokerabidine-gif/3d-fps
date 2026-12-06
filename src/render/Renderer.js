@@ -350,6 +350,17 @@ export class Renderer {
     const integrated = apple || /intel|uhd graphics|iris|radeon\(tm\) graphics|radeon graphics|vega \d+ graphics/i.test(name);
     const tier = software || mobile ? 0 : integrated ? 1 : 2;
     this.gpuInfo = { name, tier, software, mobile, integrated, apple };
+    // Mali/Adreno mobile GPUs are fill-rate limited in this deferred post stack.
+    // Keep original meshes, textures, lighting and physics; skip optional screen-space polish on automatic mobile mode.
+    if (mobile && s.qualityAuto !== false) {
+      s.fxBloom = false;
+      s.fxLens = false;
+      s.fxGodRays = false;
+      s.fxCA = false;
+      s.fxGrain = false;
+      s.dynamicRes = true;
+      s.adaptiveQuality = true;
+    }
     if (window.__qaFixedDt || navigator.webdriver) return;
     if (s.qualityAuto !== false) s.quality = tier;
     if (s.upscalingAuto !== false) s.upscaling = ['performance', 'balanced', 'quality'][tier];
