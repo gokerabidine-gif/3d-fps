@@ -12,6 +12,10 @@ export class FPCamera {
   constructor(camera, viewCamera, settings) {
     this.camera = camera;
     this.viewCamera = viewCamera;
+    this.thirdPerson = true;
+    this.followDistance = 4.0;
+    this.followHeight = 0.38;
+    this.followShoulder = 0.48;
     this.settings = settings;
     this.kick = new Spring3(300, 0.55); // x=pitch, y=yaw, z=roll (radians)
     this.dip = new Spring(120, 0.6);
@@ -138,7 +142,17 @@ export class FPCamera {
     const fwd = (this._fwd || (this._fwd = new THREE.Vector3())).set(-Math.sin(player.yaw), 0, -Math.cos(player.yaw));
     eye.addScaledVector(right, cv[0]).addScaledVector(fwd, -cv[2]);
     eye.y += cv[1];
-    this.camera.position.copy(eye);
+    if (this.thirdPerson) {
+      // Fixed over-the-shoulder framing: no head-bob translation and no sprint camera pull-back.
+      const distance = weapon?.adsT > 0.15 ? 2.8 : 4.0;
+      this.followDistance = damp(this.followDistance, distance, 12, dt);
+      const shoulder = (this._shoulder || (this._shoulder = new THREE.Vector3())).copy(right).multiplyScalar(this.followShoulder);
+      const back = (this._back || (this._back = new THREE.Vector3())).set(Math.sin(player.yaw), 0, Math.cos(player.yaw));
+      this.camera.position.copy(eye).addScaledVector(back, this.followDistance).add(shoulder);
+      this.camera.position.y += this.followHeight;
+    } else {
+      this.camera.position.copy(eye);
+    }
 
     this.euler.set(
       player.pitch + kick.x + shP + cv[3],
