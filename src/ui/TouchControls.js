@@ -5,8 +5,8 @@ const BUTTONS = [
 ];
 
 export class TouchControls {
-  constructor(game) {
-    this.game = game; this.input = game.input; this.active = false;
+  constructor(game, enabled = true) {
+    this.game = game; this.input = game.input; this.active = false; this.enabled = enabled;
     this.root = document.createElement('div'); this.root.id = 'touchControls';
     this.root.innerHTML = `
       <div class="tc-look" aria-hidden="true"></div>
@@ -63,18 +63,18 @@ export class TouchControls {
       const code=def?.[1]; if(!code)continue;
       btn.addEventListener('pointerdown',e=>{
         e.preventDefault();e.stopPropagation();btn.setPointerCapture(e.pointerId);
-        if(id==='swap'){this.input.setVirtual('Digit1',false);this.input.setVirtual('Digit2',true);return;}
+        if(id==='swap'){this.swapCode=this.game.slot===0?'Digit2':'Digit1';this.input.setVirtual(this.swapCode,true);return;}
         this.input.setVirtual(code,true);
       });
       const end=e=>{
-        if(id==='swap'){this.input.setVirtual('Digit2',false);return;}
+        if(id==='swap'){this.input.setVirtual(this.swapCode||'Digit2',false);return;}
         this.input.setVirtual(code,false);
       };
       btn.addEventListener('pointerup',end);btn.addEventListener('pointercancel',end);
     }
   }
   update() {
-    const show=this.game.started&&!this.game.paused&&!!this.game.player?.alive;
+    const show=this.enabled&&this.game.started&&!this.game.paused&&!!this.game.player?.alive;
     this.root.classList.toggle('visible',show);
     if(!show&&this.active){this.input.clear();this.active=false;}
     if(show)this.active=true;
