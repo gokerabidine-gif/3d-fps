@@ -3,6 +3,7 @@ import '@fontsource/rajdhani/600.css';
 import '@fontsource/rajdhani/700.css';
 import '@fontsource/barlow-condensed/600.css';
 import './ui/hud.css';
+import { TouchControls } from './ui/TouchControls.js';
 import { Game } from './game/Game.js';
 import { Menu, loadSettings, saveSettings } from './ui/Menu.js';
 
@@ -39,6 +40,8 @@ async function boot() {
   const menu = new Menu(game);
   game.menu = menu;
   menu.open(false);
+  const touchControls = new TouchControls(game);
+  const mobileTouch = matchMedia('(pointer: coarse)').matches || navigator.maxTouchPoints > 0;
 
   game.onMatchEnd = (result) => {
     game.paused = true;
@@ -57,7 +60,7 @@ async function boot() {
     }
   };
   canvas.addEventListener('click', () => {
-    if (game.started && !game.paused && !game.input.locked) game.input.lock();
+    if (!mobileTouch && game.started && !game.paused && !game.input.locked) game.input.lock();
   });
   addEventListener('keydown', (e) => {
     if (e.code === 'KeyT' && game.started && !game.player.alive) { game.paused = true; game.input.unlock(); menu.open(true, 'gunsmith'); }
