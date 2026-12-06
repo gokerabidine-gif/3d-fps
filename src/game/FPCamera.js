@@ -13,7 +13,7 @@ export class FPCamera {
     this.camera = camera;
     this.viewCamera = viewCamera;
     this.thirdPerson = true;
-    this.followDistance = 4.0;
+    this.followDistance = 2.8;
     this.followHeight = 0.38;
     this.followShoulder = 0.48;
     this.settings = settings;
@@ -144,8 +144,9 @@ export class FPCamera {
     eye.y += cv[1];
     if (this.thirdPerson) {
       // Fixed over-the-shoulder framing: no head-bob translation and no sprint camera pull-back.
-      const distance = weapon?.adsT > 0.15 ? 2.8 : 4.0;
-      this.followDistance = damp(this.followDistance, distance, 12, dt);
+      // Keep the same close third-person distance both while aiming and while hip-firing.
+      // ADS changes only the field of view; it never moves the camera toward the player.
+      this.followDistance = 2.8;
       const shoulder = (this._shoulder || (this._shoulder = new THREE.Vector3())).copy(right).multiplyScalar(this.followShoulder);
       const back = (this._back || (this._back = new THREE.Vector3())).set(Math.sin(player.yaw), 0, Math.cos(player.yaw));
       this.camera.position.copy(eye).addScaledVector(back, this.followDistance).add(shoulder);
