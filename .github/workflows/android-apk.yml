@@ -3,7 +3,7 @@ name: Android APK
 on:
   workflow_dispatch:
   push:
-    branches: [main, mobile-touch-controls]
+    branches: [main, mobile-touch-controls, fixed-third-person-distance]
   pull_request:
     branches: [main]
 
