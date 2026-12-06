@@ -16,6 +16,7 @@ import { Materials } from '../world/Materials.js';
 import { Level, LEVEL_HDRI } from '../world/Level.js';
 import { Ambience } from '../world/Ambience.js';
 import { Player } from './Player.js';
+import { PlayerBody } from './PlayerBody.js';
 import { FPCamera } from './FPCamera.js';
 import { Weapon } from './weapons/Weapon.js';
 import { WEAPONS } from './weapons/WeaponDefs.js';
@@ -114,9 +115,12 @@ export class Game {
     this.player = new Player(this);
     this.player.stats = { kills: 0, deaths: 0, assists: 0, score: 0 };
     this.fpcam = new FPCamera(this.renderer.camera, this.renderer.viewCamera, s);
+    this.fpcam.thirdPerson = matchMedia('(pointer: coarse)').matches || navigator.maxTouchPoints > 0;
     this.viewmodel = new ViewModel(this, this.gunModels);
     this.charTemplate = new CharacterTemplate(this.assets.models.soldier, this.gunModels, this.assets.models.soldierTac);
     this.charTemplate.camera = this.renderer.camera; // perf: render-time body LOD (Lod.DistanceLod)
+    this.playerBody = new PlayerBody(this);
+    this.playerBody.thirdPerson = this.fpcam.thirdPerson;
     this.botOcclusion = new BotOcclusion(this);
     this.hud = new HUD(this);
     this.hud.show(false);
@@ -708,8 +712,9 @@ export class Game {
     // Camera + viewmodel.
     this.fpcam.update(dt, p, this.currentWeapon);
     this.renderer.camera.updateMatrixWorld();
+    this.playerBody?.update(dt);
     this.viewmodel.update(dt, { weapon: this.currentWeapon, player: p, mouse: m, fpcam: this.fpcam });
-    this.viewmodel.holder.visible = p.alive && this.started;
+    this.viewmodel.holder.visible = !this.fpcam.thirdPerson && p.alive && this.started;
     this.audio.updateListener(this.renderer.camera);
     this.effects.update(dt, this.renderer.camera);
     this.ambience?.update(dt);

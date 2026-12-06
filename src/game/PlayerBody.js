@@ -16,6 +16,7 @@ export class PlayerBody {
     ch.footLock = false; // bot foot-lock IK off: the player actor carries no airborne state
     this.ch = ch;
     this.clipY = { value: 1e9 };
+    this.thirdPerson = true;
     const patched = new Map();
     ch.root.traverse((o) => {
       if (!o.isMesh) return;
@@ -66,7 +67,7 @@ export class PlayerBody {
     a.crouch = this.crouch;
     a.weapon = g.currentWeapon;
     // Upper-body cut: just below the collarbones, following crouch/slide eye height.
-    this.clipY.value = p.position.y + p.eyeHeight.x - 0.48;
+    this.clipY.value = this.thirdPerson ? 1e9 : p.position.y + p.eyeHeight.x - 0.48;
     ch.update(dt, a);
   }
 }

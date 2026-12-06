@@ -1,0 +1,6 @@
+{
+  "appId": "com.gokerabidine.ironline",
+  "appName": "IRONLINE",
+  "webDir": "dist",
+  "server": { "androidScheme": "https" }
+}
