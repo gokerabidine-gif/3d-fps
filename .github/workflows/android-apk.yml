@@ -2,8 +2,11 @@ name: Android APK
 
 on:
   workflow_dispatch:
-  push:
-    branches: [mobile-touch-controls]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
 
 jobs:
   build-apk:
