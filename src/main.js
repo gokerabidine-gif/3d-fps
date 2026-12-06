@@ -40,8 +40,8 @@ async function boot() {
   const menu = new Menu(game);
   game.menu = menu;
   menu.open(false);
-  const touchControls = new TouchControls(game);
   const mobileTouch = matchMedia('(pointer: coarse)').matches || navigator.maxTouchPoints > 0;
+  const touchControls = new TouchControls(game, mobileTouch);
 
   game.onMatchEnd = (result) => {
     game.paused = true;
