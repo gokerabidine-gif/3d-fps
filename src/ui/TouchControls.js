@@ -1,3 +1,4 @@
+// Touch-first overlay controls for Android and other pointer-coarse devices.
 const BUTTONS = [
   ['aim','Mouse2','ADS'], ['fire','Mouse0','FIRE'], ['jump','Space','JUMP'],
   ['sprint','ShiftLeft','RUN'], ['crouch','KeyC','SLIDE'], ['reload','KeyR','RELOAD'],
