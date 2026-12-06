@@ -115,10 +115,12 @@ export class Game {
     this.player = new Player(this);
     this.player.stats = { kills: 0, deaths: 0, assists: 0, score: 0 };
     this.fpcam = new FPCamera(this.renderer.camera, this.renderer.viewCamera, s);
+    this.fpcam.thirdPerson = matchMedia('(pointer: coarse)').matches || navigator.maxTouchPoints > 0;
     this.viewmodel = new ViewModel(this, this.gunModels);
     this.charTemplate = new CharacterTemplate(this.assets.models.soldier, this.gunModels, this.assets.models.soldierTac);
     this.charTemplate.camera = this.renderer.camera; // perf: render-time body LOD (Lod.DistanceLod)
     this.playerBody = new PlayerBody(this);
+    this.playerBody.thirdPerson = this.fpcam.thirdPerson;
     this.botOcclusion = new BotOcclusion(this);
     this.hud = new HUD(this);
     this.hud.show(false);
